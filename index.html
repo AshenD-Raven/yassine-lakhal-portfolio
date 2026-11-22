@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yassine Lakhal | 3D Artist &amp; Animator</title>
+<style>
+  :root { --ink:#f7f7ff; --muted:#b5bed8; --accent:#ff4d8d; --radius:28px; --ease:cubic-bezier(.2,.8,.2,1); }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; scroll-snap-type: y mandatory; }
+  body { font-family: "Segoe UI", system-ui, sans-serif; background:#07111f; color:var(--ink); }
+
+  /* Stacking: every layer is sticky, the next one slides over it */
+  .layer {
+    position: sticky; top: 0; height: 100vh;
+    display: grid; place-items: center; padding: 4vh 4vw;
+    scroll-snap-align: start; scroll-snap-stop: always;
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-shadow: 0 -30px 60px rgba(0,0,0,.55);
+    transform-origin: center top; will-change: transform, filter; overflow: hidden;
+  }
+  .layer:first-child { border-radius: 0; box-shadow: none; }
+  .l1 { background:linear-gradient(135deg, #07111f 0%, #12315b 56%, #0d6b77 100%); }
+  .l2 { background:linear-gradient(135deg, #5b21b6 0%, #7c3aed 48%, #ec4899 100%); }
+  .l3 { background:linear-gradient(135deg, #062e3c 0%, #087e8b 52%, #22c55e 100%); }
+  .l4 { background:linear-gradient(135deg, #111827 0%, #312e81 52%, #7c3aed 100%); }
+  .l5 { background:linear-gradient(135deg, #7c2d12 0%, #ea580c 48%, #facc15 100%); }
+
+  .inner { max-width: 760px; }
+  .inner.wide { max-width: none; width: 100%; min-width: 0; }
+  h1, h2 { font-size: clamp(2.2rem, 6vw, 4.5rem); line-height: 1; letter-spacing: -.02em; }
+  p { margin-top: 1rem; color: var(--muted); font-size: 1.1rem; line-height: 1.6; max-width: 52ch; }
+  .brand-name {
+    position: fixed; z-index: 20; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--ink); font-size: clamp(3rem, 10vw, 7rem);
+    line-height: .95; letter-spacing: -.06em; white-space: nowrap;
+    text-align: center; text-shadow: 0 8px 40px rgba(0,0,0,.28);
+    pointer-events: none;
+  }
+  .skills-showcase {
+    position: absolute; top: clamp(4rem, 9vh, 6.5rem); left: 50%; z-index: 1;
+    width: min(760px, 90vw); padding: 1.1rem 1.4rem 1.25rem;
+    transform: translateX(-50%); text-align: center; isolation: isolate;
+    border: 1px solid transparent; border-radius: 24px;
+    background:
+      linear-gradient(145deg, rgba(7,17,31,.72), rgba(14,32,55,.52)) padding-box,
+      linear-gradient(115deg, rgba(34,211,238,.75), rgba(167,139,250,.8), rgba(255,77,141,.75)) border-box;
+    box-shadow: 0 18px 60px rgba(0,0,0,.2), 0 0 48px rgba(34,211,238,.08);
+    backdrop-filter: blur(16px);
+  }
+  .skills-showcase::before {
+    content: ""; position: absolute; z-index: -1; inset: 12% 18%;
+    border-radius: inherit; background: linear-gradient(110deg, #22d3ee, #a78bfa, #ff4d8d);
+    filter: blur(34px); opacity: .18;
+  }
+  .skills-kicker {
+    display: flex; align-items: center; justify-content: center; gap: .55rem;
+    max-width: none; margin: 0; color: #a5f3fc;
+    font-size: .72rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  }
+  .skill-orb {
+    width: .48rem; height: .48rem; border-radius: 50%;
+    background: #67e8f9; box-shadow: 0 0 12px #22d3ee, 0 0 24px rgba(34,211,238,.8);
+    animation: skillPulse 2.4s ease-in-out infinite;
+  }
+  .skill-program {
+    max-width: none; margin: .55rem auto .3rem; color: var(--ink);
+    font-size: clamp(1.3rem, 2.8vw, 2rem); font-weight: 750; letter-spacing: -.035em;
+    text-shadow: 0 0 24px rgba(192,132,252,.35);
+  }
+  .skill-line {
+    max-width: 68ch; min-height: 1.7em; margin: 0 auto; color: #d7def2;
+    font-size: clamp(.9rem, 1.45vw, 1.08rem); line-height: 1.55;
+  }
+  .skill-cursor {
+    display: inline-block; width: 2px; height: 1.05em; margin-left: .14rem;
+    vertical-align: -.16em; background: #67e8f9;
+    box-shadow: 0 0 10px #22d3ee, 0 0 20px rgba(192,132,252,.75);
+    animation: skillBlink .9s steps(2, start) infinite;
+  }
+  @keyframes skillPulse { 50% { transform: scale(.72); opacity: .6; } }
+  @keyframes skillBlink { 50% { opacity: 0; } }
+  .hero-copy {
+    position: absolute; top: calc(50% + clamp(4.5rem, 10vh, 7rem)); left: 50%;
+    width: min(760px, 92vw); max-width: none;
+    transform: translateX(-50%); text-align: center;
+  }
+  .experience {
+    display: flex; align-items: center; justify-content: center; gap: .75rem;
+    max-width: none; margin: 0 auto .75rem; color: var(--ink);
+    font-size: clamp(1.05rem, 2vw, 1.3rem); font-weight: 650;
+  }
+  .experience-number {
+    display: grid; place-items: center; width: 2.8rem; height: 2.8rem;
+    border-radius: 50%; background: linear-gradient(135deg, #ff4d8d, #ff7a18);
+    color: #fff; font-size: 1.2rem; box-shadow: 0 8px 24px rgba(255,77,141,.3);
+  }
+  .hero-specialty {
+    max-width: none; margin: 0 auto; color: var(--ink);
+    font-size: clamp(1.25rem, 3vw, 2rem); font-weight: 700; letter-spacing: -.025em;
+  }
+  .hero-description { margin: .65rem auto 0; font-size: clamp(1rem, 1.6vw, 1.2rem); }
+  a.btn { display:inline-block; margin-top:2rem; padding:.9rem 1.6rem; background:linear-gradient(135deg, #ff4d8d, #ff7a18); color:#fff; text-decoration:none; border-radius:999px; font-weight:700; box-shadow:0 10px 30px rgba(255,77,141,.28); }
+
+  /* ---------- Focus reel ---------- */
+  .reel-head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .hint { margin: 0; font-size: .95rem; }
+
+  .stage {
+    margin: 1rem -4vw 0; padding: 1.6rem 0;
+    overflow: hidden; cursor: grab;
+    perspective: 1400px;
+    user-select: none; -webkit-user-select: none;
+    touch-action: pan-y;                     /* page still scrolls vertically, we handle horizontal */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    outline: none;
+  }
+  .stage.grabbing { cursor: grabbing; }
+  .track { display: flex; gap: 1.2rem; width: max-content; transform-style: preserve-3d; transition: transform .55s var(--ease); will-change: transform; }
+
+  .card {
+    position: relative; flex: 0 0 auto;
+    height: min(54vh, 500px); aspect-ratio: 9 / 16;       /* vertical, like Shorts/Reels */
+    border-radius: 20px; overflow: hidden;
+    background: linear-gradient(160deg, var(--c1), var(--c2));
+    color: #fff; text-decoration: none;
+    transform: scale(.72);                                /* small + gray when not focused */
+    filter: grayscale(1) brightness(.5);
+    opacity: .85;
+    transition: transform .5s var(--ease), filter .5s var(--ease), opacity .5s var(--ease), box-shadow .5s var(--ease);
+  }
+  .card.prev { transform: perspective(900px) rotateY(9deg) scale(.84); filter: grayscale(.25) brightness(.78); opacity: .95; }
+  .card.next { transform: perspective(900px) rotateY(-9deg) scale(.84); filter: grayscale(.25) brightness(.78); opacity: .95; }
+  .card.active {                                          /* the one in focus pops out */
+    transform: scale(1.12) translateY(-4px); filter: none; opacity: 1;
+    box-shadow: 0 18px 50px rgba(0,0,0,.6), 0 0 0 2px rgba(255,255,255,.18), 0 0 40px -6px var(--c1);
+  }
+  .card:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  .card video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+  .card::after { content:""; position:absolute; inset:auto 0 0 0; height:45%; background:linear-gradient(transparent, rgba(0,0,0,.75)); pointer-events:none; }
+  .tag {
+    position:absolute; top:12px; left:12px; z-index:2; padding:.3rem .7rem; border-radius:999px;
+    background: rgba(0,0,0,.55); backdrop-filter: blur(6px); font-weight:700; font-size:.95rem;
+  }
+  .meta { position:absolute; left:14px; right:14px; bottom:14px; z-index:2; opacity:0; transform:translateY(8px); transition: opacity .4s var(--ease), transform .4s var(--ease); }
+  .card.active .meta { opacity:1; transform:none; }
+  .meta strong { display:block; font-size:1.1rem; }
+  .meta span { font-size:.85rem; opacity:.8; }
+  .artwork-inner { width:100%; max-width:1440px; }
+  .artwork-head { margin-bottom:1.2rem; }
+  .artwork-grid {
+    display:grid; grid-template-columns:repeat(5, minmax(0, 1fr));
+    grid-auto-rows:clamp(100px, 20vh, 185px); gap:.8rem;
+  }
+  .artwork {
+    position:relative; min-width:0; overflow:hidden; border-radius:16px;
+    background:rgba(5,10,25,.5); border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 12px 30px rgba(0,0,0,.28);
+    padding:0; color:inherit; font:inherit; text-align:left; cursor:zoom-in;
+  }
+  .artwork img { display:block; width:100%; height:100%; object-fit:contain; }
+  .artwork-caption {
+    position:absolute; inset:auto 0 0; padding:.7rem .75rem .55rem;
+    background:linear-gradient(transparent, rgba(0,0,0,.8));
+    font-size:clamp(.65rem, 1vw, .85rem); font-weight:650;
+    line-height:1.25; overflow-wrap:anywhere;
+  }
+  .artwork:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .artwork-viewer {
+    position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none;
+    margin:0; padding:2rem; border:0; overflow:hidden; background:transparent; color:var(--ink);
+    grid-template-rows:minmax(0, 1fr) auto; place-items:center;
+  }
+  .artwork-viewer[open] { display:grid; }
+  .artwork-viewer::backdrop { background:rgba(3,8,18,.7); backdrop-filter:blur(8px); }
+  .artwork-viewer img { max-width:min(94vw, 1500px); max-height:82vh; object-fit:contain; }
+  .artwork-viewer-caption { margin:.8rem 0 0; text-align:center; }
+  .artwork-viewer h2 { font-size:clamp(1.2rem, 2.4vw, 2rem); }
+  .artwork-viewer-caption p { margin:.35rem 0 0; font-size:.95rem; }
+  .artwork-viewer-close {
+    position:absolute; top:1rem; right:1.25rem; z-index:1;
+    width:2.8rem; height:2.8rem; border:1px solid rgba(255,255,255,.35);
+    border-radius:50%; background:rgba(0,0,0,.4); color:#fff; font-size:1.8rem; cursor:pointer;
+  }
+  .contact-copy { width:min(900px, 100%); }
+  .about-block { margin-bottom:clamp(1.3rem, 4vh, 2.4rem); }
+  .about-kicker {
+    max-width:none; margin:0 0 .45rem; color:#a5f3fc;
+    font-size:.78rem; font-weight:750; letter-spacing:.18em; text-transform:uppercase;
+  }
+  .about-title { font-size:clamp(2rem, 4vw, 3.4rem); }
+  .about-description { max-width:62ch; font-size:clamp(.98rem, 1.5vw, 1.12rem); }
+  .contact-cta h2 { font-size:clamp(1.8rem, 4vw, 3rem); }
+  .contact-copy p { max-width:none; margin:.6rem 0 0; }
+  .contact-copy a { color:#fff; font-weight:700; text-underline-offset:.2em; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .layer { transform: none !important; filter: none !important; }
+    .track, .card, .meta { transition: none; }
+    .skill-orb, .skill-cursor { animation: none; }
+  }
+  @media (max-width: 480px) {
+    .card.active { transform: scale(1.05) translateY(-3px); }
+    .artwork-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); grid-auto-rows:clamp(66px, 12vh, 100px); gap:.45rem; }
+    .artwork { border-radius:10px; }
+    .artwork-caption { padding:.45rem; font-size:.62rem; }
+    .artwork-head { margin-bottom:.75rem; }
+    .artwork-viewer { padding:1rem; }
+    .artwork-viewer img { max-width:96vw; max-height:78vh; }
+    .artwork-viewer-close { top:.65rem; right:.65rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="brand-name">Yassine Lakhal</h1>
+</header>
+
+<main>
+  <section class="layer l1">
+    <div class="skills-showcase" role="group" aria-label="Skills: Blender 3D: Modeling, Sculpting, Texturing, Rigging and Animating. Node's Experience: PBR and Procedural Assets and Materials. DaVinci Resolve and After Effects: Video Editing and Compositing, Motion and Visual Effects.">
+      <p class="skills-kicker"><span class="skill-orb" aria-hidden="true"></span> Creative toolkit</p>
+      <p class="skill-program" id="skill-program" aria-hidden="true">Blender 3D</p>
+      <p class="skill-line" aria-hidden="true"><span id="skill-output"></span><span class="skill-cursor"></span></p>
+    </div>
+    <div class="inner hero-copy">
+      <p class="experience"><span class="experience-number">7</span> Years of Experience</p>
+      <p class="hero-specialty">In Animation, 3D &amp; Video Editing.</p>
+      <p class="hero-description">Crafting worlds and stories that blur the line between reality and imagination.</p>
+      <a class="btn" href="#work">See my work</a>
+    </div>
+  </section>
+
+  <section class="layer l2" id="work">
+    <div class="inner wide">
+      <div class="reel-head">
+        <h2>3D &amp; Animation</h2>
+        <p class="hint">Drag, swipe or use the arrow keys</p>
+      </div>
+      <div class="stage" data-reel="3d" tabindex="0" aria-label="3D and animation projects"><div class="track"></div></div>
+    </div>
+  </section>
+
+  <section class="layer l3">
+    <div class="inner wide">
+      <div class="reel-head">
+        <h2>Editing &amp; Animation</h2>
+        <p class="hint">Drag, swipe or use the arrow keys</p>
+      </div>
+      <div class="stage" data-reel="video" tabindex="0" aria-label="Editing and animation projects"><div class="track"></div></div>
+    </div>
+  </section>
+
+  <section class="layer l4">
+    <div class="inner wide artwork-inner">
+      <div class="reel-head artwork-head">
+        <h2>3D &amp; Art</h2>
+        <p class="hint">Selected artwork</p>
+      </div>
+      <div class="artwork-grid" aria-label="3D and digital art gallery"></div>
+    </div>
+  </section>
+
+  <section class="layer l5">
+    <div class="inner contact-copy">
+      <div class="about-block">
+        <p class="about-kicker">Who I am</p>
+        <h2 class="about-title">The World Builder</h2>
+        <p class="about-description">I'm Yassine Lakhal, a 3D Artist and Animator based in Tunisia. Seven years ago I opened Blender for the first time and I haven't closed it since. Currently completing a Master Pro in Animation at ISBA Tunis.</p>
+      </div>
+      <div class="contact-cta">
+        <h2>Ready to bring your vision to life?</h2>
+        <p>Let's Work Together</p>
+        <p>Email me at <a href="https://mail.google.com/mail/?view=cm&amp;to=lakhalyassine22@gmail.com">lakhalyassine22@gmail.com</a></p>
+        <p>Follow me on social media <a href="https://www.instagram.com/ashen_d_raven/" target="_blank" rel="noopener noreferrer">Instagram : @ashen_d_raven</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="artwork-viewer" aria-labelledby="artwork-viewer-title">
+  <button class="artwork-viewer-close" type="button" aria-label="Close artwork preview">&times;</button>
+  <img class="artwork-viewer-image" alt="" />
+  <div class="artwork-viewer-caption">
+    <h2 id="artwork-viewer-title"></h2>
+    <p></p>
+  </div>
+</dialog>
+
+<script>
+  const mediaPath = (folder, filename) =>
+    `${encodeURIComponent(folder)}/${encodeURIComponent(filename)}`;
+
+  const projects = {
+    "3d": [
+      { title: "A Tunisian Hood", program: "Blender 3D", tag: "#Bridge's Of Creativity", file: "A Tunisian Hood_Blender 3D_#Bridge's Of Creativity.mov" },
+      { title: "Chill Poekmon", program: "Blender 3D", tag: "#For Fun", file: "Chill Poekmon_Blender 3D_#For Fun.mp4" },
+      { title: "Fetiche", program: "Blender 3D & AfterEffect", tag: "#ISBAT", file: "Fetiche_Blender 3D & AfterEffect_#ISBAT.mov" },
+      { title: "Modeling & Texturing bags", program: "Blender 3D", tag: "#CHERRY & BLUE", file: "Modeling & Texturing bags_Blender 3D_#CHERRY & BLUE.mp4" },
+      { title: "No Gambling Movie", program: "Blender 3D", tag: "#Spain Freelance", file: "No Gambling Movie_Blender 3D_#Spain Freelance.mov" },
+      { title: "Space Nautilus", program: "Blender3D", tag: "#For Fun", file: "Space Nautilus_Blender3D_#For Fun.mp4" }
+    ],
+    "video": [
+      { title: "2025 Ford Recap", program: "AfterEffect", tag: "#BrandADN", file: "2025 Ford Recap_AfterEffect_#BrandADN.mp4" },
+      { title: "Animated Poster", program: "AfterEffect", tag: "#MARGES 27", file: "Animated Poster_AfterEffect_#MARGES 27.mp4.mov" },
+      { title: "Boxi VS The Weather", program: "AfterEffect", tag: "#ISBAT", file: "Boxi VS The Weather_AfterEffect_#ISBAT.mp4" },
+      { title: "Pokemon Battle", program: "StopMotion", tag: "#ISBAT", file: "Pokemon Battle_StopMotion_#ISBAT.mp4" },
+      { title: "SPARK AUTO.tn", program: "AfterEffect", tag: "#BrandADN", file: "SPARK AUTO.tn_AfterEffect_#BrandADN.mp4" }
+    ]
+  };
+
+  function initReel(stage, items) {
+    const track = stage.querySelector(".track");
+    const cards = items.map((p, i) => {
+      const a = document.createElement("a");
+      a.className = "card";
+      a.href = "#";
+      a.draggable = false;
+      a.style.setProperty("--c1", "#22d3ee");
+      a.style.setProperty("--c2", "#7c3aed");
+      a.innerHTML =
+        `<video muted loop playsinline preload="none" data-src="${mediaPath(stage.dataset.reel === "3d" ? "3D & Animation" : "Editing & Animation", p.file)}"></video>` +
+        `<span class="tag">${p.tag}</span>` +
+        `<div class="meta"><strong>${p.title}</strong><span>${p.program}</span></div>`;
+      track.appendChild(a);
+      return a;
+    });
+
+    let index = 0;      // the settled card
+    let active = -1;    // the card currently in focus (can change live while dragging)
+    let x = 0;          // current track translation
+
+    const clamp = i => Math.max(0, Math.min(cards.length - 1, i));
+    const cardCenter = i => cards[i].offsetLeft + cards[i].offsetWidth / 2;
+    const targetX = i => stage.clientWidth / 2 - cardCenter(i);
+    const nearest = xv => {
+      const mid = stage.clientWidth / 2 - xv;
+      let best = 0;
+      cards.forEach((_, i) => { if (Math.abs(cardCenter(i) - mid) < Math.abs(cardCenter(best) - mid)) best = i; });
+      return best;
+    };
+
+    function setActive(i) {
+      if (i === active) return;
+      if (active >= 0) {
+        cards[active].classList.remove("active");
+        const old = cards[active].querySelector("video");
+        if (old) { old.pause(); old.currentTime = 0; }
+      }
+      cards.forEach(card => card.classList.remove("prev", "next"));
+      active = i;
+      cards[i].classList.add("active");
+      if (i > 0) cards[i - 1].classList.add("prev");
+      if (i < cards.length - 1) cards[i + 1].classList.add("next");
+      const v = cards[i].querySelector("video");
+      if (v) {
+        if (!v.src) v.src = v.dataset.src;
+        const playback = v.play();
+        if (playback) playback.catch(error => console.error("Project video playback failed:", error));
+      }
+    }
+
+    function goTo(i, animate = true) {
+      index = clamp(i);
+      x = targetX(index);
+      track.style.transition = animate ? "" : "none";
+      track.style.transform = `translate3d(${x}px,0,0)`;
+      setActive(index);
+    }
+
+    /* ---- drag (mouse, touch and pen) ---- */
+    let down = false, moved = 0, startX = 0, startTrans = 0, lastX = 0, lastT = 0, vel = 0;
+
+    stage.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      down = true; moved = 0; vel = 0;
+      startX = lastX = e.clientX; lastT = performance.now(); startTrans = x;
+      track.style.transition = "none";
+      stage.classList.add("grabbing");
+    });
+    window.addEventListener("pointermove", e => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      // soft limits so you can't drag the first/last card far away from the centre
+      x = Math.max(targetX(cards.length - 1) - 80, Math.min(targetX(0) + 80, startTrans + dx));
+      track.style.transform = `translate3d(${x}px,0,0)`;
+      const now = performance.now();
+      vel = 0.8 * vel + 0.2 * ((e.clientX - lastX) / Math.max(1, now - lastT));
+      lastX = e.clientX; lastT = now;
+      setActive(nearest(x));                      // the card near the centre pops out live
+    });
+    const release = () => {
+      if (!down) return;
+      down = false;
+      stage.classList.remove("grabbing");
+      let t = nearest(x);
+      if (vel < -0.5 && t <= index) t = index + 1;   // quick flick left  -> next
+      if (vel >  0.5 && t >= index) t = index - 1;   // quick flick right -> previous
+      goTo(t);
+    };
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", release);
+    stage.addEventListener("dragstart", e => e.preventDefault());
+
+    /* ---- clicking: a side card comes into focus, the focused card opens its link ---- */
+    cards.forEach((c, i) => c.addEventListener("click", e => {
+      if (moved > 5) { e.preventDefault(); return; }
+      if (i !== index) { e.preventDefault(); goTo(i); }
+    }));
+
+    /* ---- keyboard + sideways wheel/trackpad ---- */
+    stage.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") { e.preventDefault(); goTo(index + 1); }
+      if (e.key === "ArrowLeft")  { e.preventDefault(); goTo(index - 1); }
+    });
+    let wheelLock = false;
+    stage.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 20) return;  // vertical scroll goes to the page
+      e.preventDefault();
+      if (wheelLock) return;
+      wheelLock = true; setTimeout(() => wheelLock = false, 450);
+      goTo(index + (e.deltaX > 0 ? 1 : -1));
+    }, { passive: false });
+
+    addEventListener("resize", () => goTo(index, false));
+    goTo(0, false);
+  }
+
+  document.querySelectorAll(".stage").forEach(s => initReel(s, projects[s.dataset.reel]));
+
+  const artwork = [
+    { title: "A piece of heaven", filename: "A piece of heaven_Blender 3D_#procedural nodes.png", detail: "Blender 3D · #procedural nodes" },
+    { title: "Castle Inside", filename: "Castle Inside_Blender 3D_#Modeling & Texturing.png", detail: "Blender 3D · #Modeling & Texturing" },
+    { title: "Castle", filename: "Castle_Blender 3D_#Modeling & Texturing.png", detail: "Blender 3D · #Modeling & Texturing" },
+    ...Array.from({ length: 9 }, (_, i) => ({ title: `Picture ${i + 1}`, filename: `Picture ${i + 1}.png`, detail: "" })),
+    { title: "Procedural Windmill", filename: "Procedural Windmill_Blender 3D_#Node Based Procedural Generated.png", detail: "Blender 3D · #Node Based Procedural Generated" },
+    { title: "Spider", filename: "Spider_Hand Painted_#ISBAT.png", detail: "Hand Painted · #ISBAT" },
+    { title: "Toy Godzilla", filename: "Toy Godzilla_Krita-#Freelance.png", detail: "Krita · #Freelance" }
+  ];
+  const artworkGrid = document.querySelector(".artwork-grid");
+  const artworkViewer = document.querySelector(".artwork-viewer");
+  const viewerImage = artworkViewer.querySelector(".artwork-viewer-image");
+  const viewerTitle = artworkViewer.querySelector("#artwork-viewer-title");
+  const viewerDetail = artworkViewer.querySelector(".artwork-viewer-caption p");
+  function closeArtworkViewer() {
+    if (artworkViewer.open) artworkViewer.close();
+  }
+  artworkViewer.addEventListener("click", closeArtworkViewer);
+  artworkViewer.addEventListener("close", () => { viewerImage.removeAttribute("src"); });
+  artwork.forEach(({ title, filename, detail }) => {
+    const button = document.createElement("button");
+    button.className = "artwork";
+    button.type = "button";
+    button.setAttribute("aria-label", detail ? `${title}, ${detail}. Open artwork` : `${title}. Open artwork`);
+    const image = document.createElement("img");
+    image.src = mediaPath("3D & Art", filename);
+    image.alt = title;
+    image.loading = "lazy";
+    const caption = document.createElement("span");
+    caption.className = "artwork-caption";
+    caption.textContent = title;
+    button.append(image, caption);
+    button.addEventListener("click", () => {
+      viewerImage.src = image.src;
+      viewerImage.alt = title;
+      viewerTitle.textContent = title;
+      viewerDetail.textContent = detail;
+      viewerDetail.hidden = !detail;
+      artworkViewer.showModal();
+    });
+    artworkGrid.appendChild(button);
+  });
+
+  /* ---------- layer depth effect ---------- */
+  const layers = [...document.querySelectorAll(".layer")];
+  const brand = document.querySelector(".brand-name");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const skillSlides = [
+    { program: "Blender 3D", skills: "Modeling, Sculpting, Texturing, Rigging & Animating." },
+    { program: "Node's Experience", skills: "PBR & Procedural Assets/Materials." },
+    { program: "DaVinci Resolve & After Effects.", skills: "Video Editing & Compositing, Motion and Visual Effects." }
+  ];
+  const skillProgram = document.querySelector("#skill-program");
+  const skillOutput = document.querySelector("#skill-output");
+  let skillIndex = 0;
+  function showSkills() {
+    const slide = skillSlides[skillIndex];
+    skillProgram.textContent = slide.program;
+    if (reduce) {
+      skillOutput.textContent = slide.skills;
+      return;
+    }
+
+    let length = 0;
+    let deleting = false;
+    skillOutput.textContent = "";
+    function typeNext() {
+      if (!deleting) {
+        length += 1;
+        skillOutput.textContent = slide.skills.slice(0, length);
+        if (length === slide.skills.length) {
+          deleting = true;
+          setTimeout(typeNext, 1800);
+          return;
+        }
+        setTimeout(typeNext, 32);
+        return;
+      }
+      if (length > 0) {
+        length -= 1;
+        skillOutput.textContent = slide.skills.slice(0, length);
+        setTimeout(typeNext, 16);
+        return;
+      }
+      skillIndex = (skillIndex + 1) % skillSlides.length;
+      setTimeout(showSkills, 320);
+    }
+    typeNext();
+  }
+  showSkills();
+  function update() {
+    const vh = innerHeight;
+    layers.forEach((layer, i) => {
+      const next = layers[i + 1];
+      if (!next || reduce) return;
+      const p = Math.min(1, Math.max(0, 1 - next.getBoundingClientRect().top / vh));
+      layer.style.transform = `scale(${1 - p * 0.06})`;
+      layer.style.filter = `brightness(${1 - p * 0.45})`;
+    });
+    const progress = Math.min(1, Math.max(0, scrollY / (vh * 0.75)));
+    const startSize = Math.max(48, Math.min(112, innerWidth * 0.1));
+    const endSize = Math.max(16, Math.min(24, innerWidth * 0.023));
+    brand.style.left = `${50 + 46 * progress}%`;
+    brand.style.top = `${50 - 46 * progress}%`;
+    brand.style.transform = `translate(-${50 + 50 * progress}%, -${50 * (1 - progress)}%)`;
+    brand.style.fontSize = `${startSize + (endSize - startSize) * progress}px`;
+  }
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+</script>
+</body>
+</html>
