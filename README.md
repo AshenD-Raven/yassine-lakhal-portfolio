@@ -2,6 +2,8 @@
 
 A static portfolio site for 3D art, animation, and video editing. It has no build step or runtime dependencies.
 
+Live site: <https://ashend-raven.github.io/yassine-lakhal-portfolio/>
+
 ## Preview locally
 
 From the project directory, run:
