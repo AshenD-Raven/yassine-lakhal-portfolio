@@ -22,4 +22,6 @@ Then open <http://localhost:8000>.
 
 The workflow publishes only `index.html` and the three media folders; it leaves repository files and workflow configuration out of the deployed site.
 
-The current media library is about 335 MiB total, with every file below GitHub's 100 MiB per-file limit. Git LFS is not required.
+The current media library is about 339 MiB total, with every file below GitHub's 100 MiB per-file limit. Git LFS is not required.
+
+The 3D & Art gallery uses compact WebP previews and full-view images from `3D & Art/optimized/`, while the original PNG artwork is retained unchanged.
