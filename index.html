@@ -23,7 +23,7 @@
   .l1 { background:linear-gradient(135deg, #07111f 0%, #12315b 56%, #0d6b77 100%); }
   .l2 { background:linear-gradient(135deg, #5b21b6 0%, #7c3aed 48%, #ec4899 100%); }
   .l3 { background:linear-gradient(135deg, #062e3c 0%, #087e8b 52%, #22c55e 100%); }
-  .l4 { background:radial-gradient(ellipse at 50% 42%, #29291f 0%, #181812 48%, #0f0f14 100%); }
+  .l4 { background:linear-gradient(135deg, #062e3c 0%, #0b5560 52%, #087e8b 100%); }
   .l5 { background:linear-gradient(135deg, #7c2d12 0%, #ea580c 48%, #facc15 100%); }
 
   .inner { max-width: 760px; }
@@ -177,7 +177,7 @@
   }
   .artwork-stage.is-hovering .artwork:not(.is-hover) { filter:grayscale(1) brightness(.4); }
   .artwork.is-hover { transform:scale(1.07); box-shadow:0 22px 60px rgba(0,0,0,.7); }
-  .artwork img { display:block; width:100%; height:100%; object-fit:contain; }
+  .artwork img { display:block; width:100%; height:100%; object-fit:contain; pointer-events:none; }
   .artwork-caption {
     position:absolute; inset:auto 0 0; padding:.7rem .75rem .55rem;
     background:linear-gradient(transparent, rgba(0,0,0,.84));
@@ -258,27 +258,27 @@
   <section class="layer l2" id="work">
     <div class="inner wide">
       <div class="reel-head">
-        <h2>3D &amp; Animation</h2>
+        <h2>3D Animation</h2>
         <p class="hint">Drag, swipe or use the arrow keys</p>
       </div>
-      <div class="stage" data-reel="3d" tabindex="0" aria-label="3D and animation projects"><div class="track"></div></div>
+      <div class="stage" data-reel="3d" tabindex="0" aria-label="3D animation projects"><div class="track"></div></div>
     </div>
   </section>
 
   <section class="layer l3">
     <div class="inner wide">
       <div class="reel-head">
-        <h2>Editing &amp; Animation</h2>
+        <h2>Editing &amp; Motion</h2>
         <p class="hint">Drag, swipe or use the arrow keys</p>
       </div>
-      <div class="stage" data-reel="video" tabindex="0" aria-label="Editing and animation projects"><div class="track"></div></div>
+      <div class="stage" data-reel="video" tabindex="0" aria-label="Editing and motion projects"><div class="track"></div></div>
     </div>
   </section>
 
   <section class="layer l4">
     <div class="inner wide artwork-inner">
       <div class="reel-head artwork-head">
-        <h2>3D &amp; Art</h2>
+        <h2>Gallery</h2>
         <p class="hint">Hover to focus · Select a piece to view it</p>
       </div>
     </div>
@@ -570,6 +570,11 @@
   const reduceArtworkMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let artworkPointerActive = false, artworkPointerX = 0, artworkPointerY = 0;
   let hoveredArtwork = null, artworkPlaybackRate = 1;
+  function setArtworkPlaybackRate(rate) {
+    if (artworkPlaybackRate === rate || reduceArtworkMotion) return;
+    artworkPlaybackRate = rate;
+    artworkAnimations.forEach(animation => animation.updatePlaybackRate(rate));
+  }
   function updateArtworkHover() {
     const target = document.elementFromPoint(artworkPointerX, artworkPointerY);
     const card = target && artworkStage.contains(target) ? target.closest(".artwork") : null;
@@ -578,10 +583,7 @@
       if (card) card.classList.add("is-hover");
       artworkStage.classList.toggle("is-hovering", !!card);
       hoveredArtwork = card;
-    }
-    if (!reduceArtworkMotion) {
-      artworkPlaybackRate += ((card ? .12 : 1) - artworkPlaybackRate) * .06;
-      artworkAnimations.forEach(animation => animation.updatePlaybackRate(artworkPlaybackRate));
+      setArtworkPlaybackRate(card ? .12 : 1);
     }
     if (artworkPointerActive) requestAnimationFrame(updateArtworkHover);
   }
@@ -602,16 +604,40 @@
     if (hoveredArtwork) hoveredArtwork.classList.remove("is-hover");
     artworkStage.classList.remove("is-hovering");
     hoveredArtwork = null;
-    if (!reduceArtworkMotion) {
-      artworkPlaybackRate = 1;
-      artworkAnimations.forEach(animation => animation.updatePlaybackRate(1));
-    }
+    setArtworkPlaybackRate(1);
   });
 
   /* ---------- layer depth effect ---------- */
   const layers = [...document.querySelectorAll(".layer")];
-  const brand = document.querySelector(".brand-name");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let slideWheelLocked = false;
+  function waitForSlideScroll(previousY, hasMoved = false, stableFrames = 0) {
+    const currentY = scrollY;
+    hasMoved = hasMoved || currentY !== previousY;
+    stableFrames = hasMoved && currentY === previousY ? stableFrames + 1 : 0;
+    if (stableFrames >= 2) {
+      document.documentElement.style.scrollSnapType = "";
+      slideWheelLocked = false;
+      return;
+    }
+    requestAnimationFrame(() => waitForSlideScroll(currentY, hasMoved, stableFrames));
+  }
+  addEventListener("wheel", event => {
+    if (event.defaultPrevented || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || Math.abs(event.deltaY) < 1) return;
+    if (artworkViewer.open) return;
+    event.preventDefault();
+    if (slideWheelLocked) return;
+
+    const current = Math.round(scrollY / innerHeight);
+    const next = Math.max(0, Math.min(layers.length - 1, current + Math.sign(event.deltaY)));
+    if (next === current) return;
+    slideWheelLocked = true;
+    document.documentElement.style.scrollSnapType = "none";
+    const previousY = scrollY;
+    scrollTo({ top: next * innerHeight, behavior: reduce ? "auto" : "smooth" });
+    requestAnimationFrame(() => waitForSlideScroll(previousY));
+  }, { passive: false });
+  const brand = document.querySelector(".brand-name");
   const skillSlides = [
     { program: "Blender 3D", skills: "Modeling, Sculpting, Texturing, Rigging & Animating." },
     { program: "Node's Experience", skills: "PBR & Procedural Assets/Materials." },
